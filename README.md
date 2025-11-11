@@ -22,19 +22,29 @@ waypoints
 
 # Setup
 Clone the repo, set up CARLA 0.9.11, and build the conda environment:
+
+```   
 git clone https://github.com/qintonguav/e2e-parking-carla.git
 cd e2e-parking-carla/
 conda env create -f environment.yml
 conda activate E2EParking
 chmod +x setup_carla.sh
 ./setup_carla.sh
+```
+
 CUDA 11.7 is used as default. Compatibility with CUDA 10.2 and 11.3 has also been validated.
 Launch the CARLA server:
+```
 ./carla/CarlaUE4.sh -opengl
-Evaluation (Inference with pre-trained model)
+```
+
+# Evaluation (Inference with pre-trained model)
 For inference, run:
+```
 python3 carla_parking_eva.py
-Main variables for the evaluation script:
+```
+
+# Main variables for the evaluation script:
 Variable	Description	Default
 --model_path	Path to the model checkpoint file	Required
 --eva_epochs	Number of evaluation epochs	4
@@ -45,11 +55,15 @@ Variable	Description	Default
 --shuffle_weather	Whether to shuffle weather between tasks	False
 --random_seed	Random seed for environment initialization	0
 Evaluation metrics will be saved as CSV files at the location specified by --eva_result_path.
-Dataset and Training
-Training Data Generation
+
+# Dataset and Training
+- Training Data Generation
 In a separate terminal (with the CARLA server running), generate training data:
+```
 git checkout new_data_generate
 python3 carla_data_gen.py
+```
+
 Main variables for the data generation script:
 Variable	Description	Default
 --save_path	Path to save sensor data	./e2e_parking/
@@ -57,6 +71,7 @@ Variable	Description	Default
 --shuffle_veh	Shuffle static vehicles between tasks	True
 --shuffle_weather	Shuffle weather between tasks	False
 --random_seed	Random seed; if 0, use current timestamp	0
+```
 Keyboard Controls
 Key	Action
 w / a / s / d	Throttle / left steer / right steer / hand brake
@@ -69,16 +84,21 @@ Position error (vehicle center to slot center) < 0.5 meter
 Orientation error < 0.5 degree
 Conditions maintained for 60 consecutive frames
 The target parking slot is marked with a red T. The task automatically switches when completed; any collisions reset the current task.
+```
+
 Training Script
 Run training on a single GPU:
+```
 python pl_train.py
+```
 Configure training parameters such as data path, epochs, and checkpoint path in training.yaml.
 For multi-GPU training, modify pl_train.py by updating:
-# line 14
+```
 os.environ['CUDA_VISIBLE_DEVICES'] = '0,1,2,3,4,5,6,7'
+```
 
-# line 42
 num_gpus = 8
+
 Acknowledgement
 TODOs
 
