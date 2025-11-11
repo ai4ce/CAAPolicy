@@ -1,64 +1,55 @@
 <div align="center">   
 
-# OpenOccupancy: A Large Scale Benchmark for Surrounding Semantic Occupancy Perception
+# End-to-End Visual Autonomous Parking via Control-Aided Attention
 </div>
 
 # Abstract 
 
-Semantic occupancy perception is essential for autonomous driving, as automated vehicles require a fine-grained perception of the 3D urban structures. However, existing relevant benchmarks lack diversity in urban scenes, and they only evaluate front-view predictions. Towards a comprehensive benchmarking of surrounding perception algorithms, we propose OpenOccupancy, which is the first surrounding semantic occupancy perception benchmark. In the OpenOccupancy benchmark, we extend the large-scale nuScenes dataset with dense semantic occupancy annotations. Previous annotations rely on LiDAR points superimposition, where some occupancy labels are missed due to sparse LiDAR channels. To mitigate the problem, we introduce the Augmenting And Purifying (AAP) pipeline to ~2x densify the annotations, where ~4000 human hours are involved in the labeling process. Besides, camera-based, LiDAR-based and multi-modal baselines are established for the OpenOccupancy benchmark. Furthermore, considering the complexity of surrounding occupancy perception lies in the computational burden of high-resolution 3D predictions, we propose the Cascade Occupancy Network (CONet) to refine the coarse prediction, which relatively enhances the performance by ~30% than the baseline. We hope the OpenOccupancy benchmark will boost the development of surrounding occupancy perception algorithms.
+Precise parking requires an end-to-end system where perception adaptively provides policy-relevant details-especially in critical areas where fine control decisions are essential. End-to-end learning offers a unified framework by directly mapping sensor inputs to control actions, but existing approaches lack effective synergy between perception and control. We find that transformer-based self-attention, when used alone, tends to produce unstable and temporally inconsistent spatial attention, which undermines the reliability of downstream policy decisions over time. Instead, we propose CAA-Policy, an end-to-end imitation learning system that allows control signal to guide the learning of visual attention via a novel Control-Aided Attention (CAA) mechanism. For the first time, we train such an attention module in a self-supervised manner, using backpropagated gradients from the control outputs instead of from the training loss. This strategy encourages the attention to focus on visual features that induce high variance in action outputs, rather than merely minimizing the training loss-a shift we demonstrate leads to a more robust and generalizable policy. To further enhance stability, CAA-Policy integrates short-horizon waypoint prediction as an auxiliary task, and introduces a separately trained motion prediction module to robustly track the target spot over time. Extensive experiments in the CARLA simulator show that \titlevariable~consistently surpasses both the end-to-end learning baseline and the modular BEV segmentation + hybrid A* pipeline, achieving superior accuracy, robustness, and interpretability. Code is released at this https URL.
 
-[arXiv](https://arxiv.org/abs/2303.03991) 
 
+[arXiv](https://arxiv.org/abs/2509.11090) 
+
+## distribution of delta x,y,yaw, use this for tokenize
+every tick(0.1s) step
+![img_3.png](img_3.png)
+
+
+every 10 ticks(1s) 4 step
+![img_1.png](img_1.png)
+
+waypoints
+![img.png](img.png)
 
 
 # News
-- **[2023/03/22]** The pretrained models and logs are available (see [Assets](docs/assets.md)).
-- **[2023/03/20]** We have released annotation v0.1 (more lightweght and less artifacts). Check [Prepare Dataset](docs/prepare_data.md) for more details.
-- **[2023/03/19]** We have updated model configs (using syncbn enhances the performance).
+- **[2025/11/11]** Initial code pushing.
 
 
-# Getting Started
+# Setup
 
-- [Installation](docs/install.md) 
+Clone the repo, set up CARLA 0.9.11, and build the conda environment:
 
-- [Prepare Dataset](docs/prepare_data.md)
+```bash
+git clone https://github.com/qintonguav/e2e-parking-carla.git
+cd e2e-parking-carla/
+conda env create -f environment.yml
+conda activate E2EParking
+chmod +x setup_carla.sh
+./setup_carla.sh
+CUDA 11.7 is used as default. We also validate the compatibility of CUDA 10.2 and 11.3.
+Launch the CARLA server:
 
-- [Training, Evaluation, Visualization](docs/trainval.md)
+./carla/CarlaUE4.sh -opengl
+...
 
-
-# Demo
-**Semantic Occupancy Annotations**
-
-https://user-images.githubusercontent.com/49095445/223448290-53732e07-9642-429c-9cc4-b8ca5a967956.mp4
-
-**Visualization of different baselines**
-<div align="center">   
-  
-https://user-images.githubusercontent.com/49095445/223449450-0a96ed5d-b35e-4d76-8737-fea02f99f113.mp4
-  
-  
-</div>
-
-**Visualization of CONet**
-
-https://user-images.githubusercontent.com/49095445/223448374-6317a8d9-4eb8-4ef8-939e-ac52982149b4.mp4
-
-
-**Baseline framwork**
-![occupancy-baselines](https://user-images.githubusercontent.com/49095445/223452540-111a3d96-44ed-475f-a3c1-c033b36941c6.png)
-
-**Cascade-Occupancy-Network framwork**
-![occupancy-conet](https://user-images.githubusercontent.com/49095445/223452679-cb8fdd95-5102-4563-adda-ef3645d48353.png)
-
+# Evaluation (Inference with pre-trained model)
+For inference, run:
+python3 carla_parking_eva.py
 
 # Acknowledgement
 
-Many thanks to these excellent projects:
-- [BEVDet](https://github.com/HuangJunJie2017/BEVDet)
-- [BEVFormer](https://github.com/fundamentalvision/BEVFormer)
-- [BEVDepth](https://github.com/Megvii-BaseDetection/BEVDepth)
-- [BEVerse](https://github.com/zhangyp15/BEVerse)
-- [BEVFusion](https://github.com/mit-han-lab/bevfusion)
+TODOS
 
 Related Work in Occupancy Perception:
 - [TPVFormer](https://github.com/wzzheng/TPVFormer)
